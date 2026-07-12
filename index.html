@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generador de Cotizaciones - La Casona Dorada</title>
+    <!-- Tailwind CSS para el diseño -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Estilos optimizados para impresión profesional */
+        @media print {
+            body { 
+                background-color: #ffffff !important; 
+                color: #000000 !important;
+                padding: 0 !important; 
+                margin: 0 !important;
+            }
+            .no-print { 
+                display: none !important; 
+            }
+            .shadow-md, .rounded-2xl, .rounded-xl, .rounded-lg { 
+                box-shadow: none !important; 
+                border-radius: 0 !important;
+            }
+            .bg-slate-50, .bg-gray-50, .bg-slate-800 {
+                background-color: transparent !important;
+                color: #000000 !important;
+            }
+            thead tr {
+                background-color: #f1f5f9 !important; /* Gris muy claro para la cabecera en papel */
+                color: #000000 !important;
+                border-bottom: 2px solid #000000 !important;
+            }
+            input, select, textarea {
+                border: none !important;
+                background: transparent !important;
+                padding: 0 !important;
+                outline: none !important;
+                appearance: none;
+                -moz-appearance: none;
+                -webkit-appearance: none;
+            }
+            /* Quita las flechas de los inputs numéricos en impresión */
+            input[type=number]::-webkit-inner-spin-button, 
+            input[type=number]::-webkit-outer-spin-button { 
+                -webkit-appearance: none; 
+                margin: 0; 
+            }
+            input[type=number] {
+                -moz-appearance: textfield;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800 font-sans p-4 md:p-8">
+
+    <!-- BOTÓN DE IMPRESIÓN FLOTANTE (Solo visible en pantalla) -->
+    <div class="max-w-6xl mx-auto mb-4 flex justify-end no-print">
+        <button onclick="imprimirCotizacion()" class="px-6 py-3 bg-emerald-600 text-white font-bold rounded-xl shadow-lg hover:bg-emerald-700 transition flex items-center gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-4a2 2 0 00-2-2H7a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+            </svg>
+            Imprimir Documento / Guardar PDF
+        </button>
+    </div>
+
+    <div class="max-w-6xl mx-auto bg-white p-6 md:p-10 rounded-2xl shadow-md border border-gray-100">
+        
+        <!-- ENCABEZADO / DATOS DEL ESTABLECIMIENTO -->
+        <div class="flex flex-wrap justify-between items-start border-b pb-8 mb-8 gap-6 print-border-b">
+            
+            <!-- Zona del Logo y Datos del Hotel -->
+            <div class="flex flex-col sm:flex-row gap-6 items-start flex-grow">
+                <!-- Contenedor del Logo Interactivo -->
+                <div class="w-48 h-24 bg-gray-50 border-2 border-dashed border-gray-300 rounded-lg flex flex-col items-center justify-center text-center p-3 relative cursor-pointer hover:bg-gray-100 transition no-print" id="logoContainer" onclick="document.getElementById('logoInput').click()">
+                    <span class="text-xs text-gray-400 font-medium hidden" id="uploadText">Subir Logo La Casona Dorada</span>
+                    <img id="logoPreview" class="max-w-full max-h-full object-contain" alt="Logo La Casona Dorada">
+                    <input type="file" id="logoInput" accept="image/*" class="hidden" onchange="loadLogo(event)">
+                </div>
+                <!-- Vista estática del logo para impresión -->
+                <div class="hidden print:block w-48 h-24">
+                    <img id="logoPrint" class="max-w-full max-h-full object-contain" alt="Logo Empresa">
+                </div>
+
+                <!-- Datos de la Empresa -->
+                <div class="flex-grow">
+                    <h1 class="text-2xl font-extrabold text-gray-950 tracking-tight">LA CASONA DORADA</h1>
+                    <p class="text-sm font-semibold text-gray-700">Inversiones Martínez Colfa SRL</p>
+                    <div class="text-xs text-gray-600 mt-2 space-y-0.5">
+                        <p>Av. Independencia 255, Gazcue,</p>
+                        <p>Santo Domingo, RD.</p>
+                        <p><span class="font-medium text-gray-800">RNC:</span> 101-59686-4</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Información Adicional y NCF -->
+            <div class="text-left md:text-right w-full md:w-auto flex flex-col items-end">
+                <div class="bg-slate-50 p-5 rounded-xl border border-slate-100 min-w-[280px]">
+                    <div class="text-xs text-slate-600 mb-2 space-y-1">
+                        <p><span class="font-semibold text-slate-800">Web:</span> www.lacasonadorada.com</p>
+                        <p><span class="font-semibold text-slate-800">E-mail:</span> reservas@lacasonadorada.com</p>
+                        <p><span class="font-semibold text-slate-800">Tel:</span> 809-221-3535</p>
+                    </div>
+                    
+                    <div class="mt-3 border-t pt-2">
+                        <!-- Menú en pantalla -->
+                        <select id="tipoDoc" class="border rounded p-1 text-xs font-semibold bg-white outline-none focus:ring-1 focus:ring-indigo-400 no-print" onchange="actualizarNCF()">
+                            <option value="B01">Crédito Fiscal (B01)</option>
+                            <option value="B02" selected>Consumo Final (B02)</option>
+                            <option value="NOR">Factura Normal</option>
+                            <option value="COT">Cotización</option>
+                        </select>
+                        <!-- Texto plano en impresión -->
+                        <p id="tipoDocPrint" class="hidden print:block font-bold text-xs text-gray-900 uppercase"></p>
+                        <p class="text-sm font-mono font-bold text-slate-900 mt-1" id="ncfDisplay">NCF: B0200000123</p>
+                        <p class="text-[10px] text-slate-500 font-medium" id="validezDisplay">Válido hasta el 31-12-2022</p>
+                    </div>
+                </div>
+                <p class="text-xs text-gray-500 mt-4">Generado el: <span id="fechaHoy" class="font-mono text-gray-700"></span></p>
+            </div>
+        </div>
+
+        <!-- TÍTULO DE DOCUMENTO Y DETALLES DEL CLIENTE -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8 items-start">
+            <div class="md:col-span-2">
+                <h2 id="tituloDocumento" class="text-4xl font-extrabold text-gray-900 tracking-tight mb-4 uppercase">Documento:</h2>
+                <input type="text" placeholder="NOMBRE DEL CLIENTE (e.g., LEYDI PICHARDO)" class="w-full text-lg font-bold border-b border-gray-300 pb-1 focus:border-indigo-400 outline-none uppercase print:border-none">
+            </div>
+            
+            <div class="bg-gray-50 p-5 rounded-xl border border-gray-100">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-gray-500 mb-4 border-b pb-2 no-print">Información del Alojamiento</h3>
+                <div class="space-y-2.5 text-sm">
+                    <div class="flex justify-between items-center gap-2">
+                        <span class="text-gray-600 font-medium">entra:</span>
+                        <input type="text" id="fechaEntrada" value="03/06/26" class="w-24 border bg-white rounded p-1 text-right text-sm font-mono print:border-none print:text-right">
+                    </div>
+                    <div class="flex justify-between items-center gap-2">
+                        <span class="text-gray-600 font-medium">sale:</span>
+                        <input type="text" id="fechaSalida" value="08/06/26" class="w-24 border bg-white rounded p-1 text-right text-sm font-mono print:border-none print:text-right">
+                    </div>
+                    <div class="flex justify-between items-center gap-2 pt-2 border-t mt-2 print:border-none">
+                        <span class="text-gray-600 font-medium">Factura #:</span>
+                        <input type="number" value="100" class="w-20 border bg-white rounded p-1 text-right text-sm font-mono print:border-none print:text-right">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TABLA DE DETALLES -->
+        <div class="overflow-x-auto mb-6">
+            <table class="w-full text-left border-collapse table-fixed">
+                <thead>
+                    <tr class="bg-slate-800 text-white text-xs uppercase tracking-wider print:text-black">
+                        <th class="p-3 w-16 text-center">cant.</th>
+                        <th class="p-3">alimentos / servicios</th>
+                        <th class="p-3 text-center w-20">noches</th>
+                        <th class="p-3 text-right w-28">precio</th>
+                        <th class="p-3 text-center w-24 no-print">tasa itbis</th>
+                        <th class="p-3 text-center w-24 no-print">propina legal</th>
+                        <th class="p-3 text-right w-28">itbis</th>
+                        <th class="p-3 text-right w-32 rounded-r">total</th>
+                        <th class="p-3 w-10 no-print"></th>
+                    </tr>
+                </thead>
+                <tbody id="itemsContainer" class="text-sm">
+                    <!-- Dinámico -->
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Botón Añadir Fila -->
+        <button onclick="addRow()" class="no-print mt-2 px-5 py-2.5 bg-indigo-600 text-white rounded-lg text-sm font-semibold hover:bg-indigo-700 transition flex items-center gap-1.5 shadow-sm">
+            <span>+</span> Añadir Artículo
+        </button>
+
+        <hr class="my-10 print:my-6">
+
+        <!-- SECCIÓN DE TOTALES -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
+            
+            <div class="space-y-2">
+                <input type="text" placeholder="Nota adicional (e.g., NANCY DE LOS SANTOS/ALOJAMIENTO)" class="w-full text-sm border-b border-gray-300 pb-1 focus:border-indigo-400 outline-none uppercase font-medium text-gray-700 print:border-none">
+                <p class="text-xs text-gray-400 italic">Si necesita información adicional o desea hacer algún cambio no dude en contactarnos.</p>
+            </div>
+
+            <div class="bg-gray-50 p-6 rounded-2xl border border-gray-100 flex-none md:justify-self-end w-full md:w-96 print:border-none print:p-0">
+                <div class="space-y-3.5 text-sm">
+                    <div class="flex justify-between text-gray-600 font-medium">
+                        <span>subtotal:</span>
+                        <span id="subtotalNeto" class="font-bold text-gray-900 font-mono">RD$ 0.00</span>
+                    </div>
+                    <div class="flex justify-between text-gray-600" id="printItbis18Row">
+                        <span>itbis (18%):</span>
+                        <span id="itbis18" class="font-semibold text-gray-700 font-mono">RD$ 0.00</span>
+                    </div>
+                    <div class="flex justify-between text-gray-600 hidden no-print-row" id="printItbis16Row">
+                        <span>itbis (16%):</span>
+                        <span id="itbis16" class="font-semibold text-gray-700 font-mono">RD$ 0.00</span>
+                    </div>
+                    <div class="flex justify-between text-gray-600 border-b pb-3.5 print:border-none" id="printPropinaRow">
+                        <span>Propina Legal (10%):</span>
+                        <span id="propinaCosto" class="font-semibold text-gray-700 font-mono">RD$ 0.00</span>
+                    </div>
+
+                    <div class="flex justify-between font-extrabold text-2xl text-gray-950 border-t pt-5 mt-5 print:border-t-2 print:border-black print:pt-3">
+                        <span>Total:</span>
+                        <span id="totalGeneral" class="text-indigo-600 font-mono print:text-black">RD$ 0.00</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECCIÓN: ESPACIO PARA LA FIRMA DEL ENCARGADO -->
+        <div class="mt-16 md:mt-24 border-t pt-8 print:mt-16">
+            <div class="flex flex-col sm:flex-row justify-between items-end gap-8">
+                <!-- Bloque de la firma -->
+                <div class="w-full sm:w-72 text-center sm:text-left">
+                    <div class="border-b border-gray-400 w-full h-12 mb-2"></div>
+                    <p class="text-xs font-bold uppercase tracking-wider text-gray-700">Firma del Encargado</p>
+                    <p class="text-[11px] text-gray-400">Hotel La Casona Dorada</p>
+                </div>
+                
+                <!-- Área informativa -->
+                <div class="hidden sm:block text-right text-[10px] text-gray-400 italic">
+                    Documento emitido por el sistema de reservas de Inversiones Martínez Colfa SRL.
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Lógica de Operación, Cálculos e Impresión -->
+    <script>
+        const formatter = new Intl.NumberFormat('es-DO', {
+            style: 'currency',
+            currency: 'DOP',
+            minimumFractionDigits: 2
+        });
+
+        // Configurar la fecha de hoy por defecto
+        const today = new Date();
+        document.getElementById('fechaHoy').innerText = `${String(today.getDate()).padStart(2, '0')}/${String(today.getMonth() + 1).padStart(2, '0')}/${today.getFullYear()}`;
+
+        // Asignación automática del logo predeterminado
+        const urlLogoPredeterminado = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR66-qLIV3KHpiqknu5uhkskrKFFQTCWOoSkiqv5UbynA&s=10";
+        document.getElementById('logoPreview').src = urlLogoPredeterminado;
+        document.getElementById('logoPrint').src = urlLogoPredeterminado;
+
+        function loadLogo(event) {
+            const file = event.target.files[0];
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('logoPreview').src = e.target.result;
+                document.getElementById('logoPrint').src = e.target.result;
+            }
+            if (file) { reader.readAsDataURL(file); }
+        }
+
+        function actualizarNCF() {
+            const tipoDoc = document.getElementById('tipoDoc').value;
+            const ncfDisplay = document.getElementById('ncfDisplay');
+            const validezDisplay = document.getElementById('validezDisplay');
+            const tituloDocumento = document.getElementById('tituloDocumento');
+            
+            if (tipoDoc === 'COT') {
+                tituloDocumento.innerText = "Cotización:";
+                ncfDisplay.innerText = "COTIZACIÓN (SIN VALIDEZ FISCAL)";
+                validezDisplay.innerText = "Documento Informativo";
+            } else if (tipoDoc === 'NOR') {
+                tituloDocumento.innerText = "Factura:";
+                ncfDisplay.innerText = "FACTURA NORMAL (SIN NCF)";
+                validezDisplay.innerText = "Registro Interno";
+            } else if (tipoDoc === 'B01') {
+                tituloDocumento.innerText = "Factura de Crédito Fiscal:";
+                ncfDisplay.innerText = "NCF: B0100000123";
+                validezDisplay.innerText = "Válido hasta el 31-12-2022";
+            } else {
+                tituloDocumento.innerText = "Factura de Consumo:";
+                ncfDisplay.innerText = "NCF: B0200000123";
+                validezDisplay.innerText = "Válido hasta el 31-12-2022";
+            }
+        }
+
+        function addRow() {
+            const tbody = document.getElementById('itemsContainer');
+            const rowId = Date.now();
+
+            const tr = document.createElement('tr');
+            tr.id = `row-${rowId}`;
+            tr.className = "border-b border-gray-100 hover:bg-gray-50 transition print:border-b-black";
+
+            tr.innerHTML = `
+                <td class="p-3 text-center">
+                    <input type="number" value="1" min="1" oninput="calculateRow(${rowId})" id="cant-${rowId}" class="w-full text-center outline-none bg-transparent font-mono">
+                </td>
+                <td class="p-3">
+                    <input type="text" placeholder="Ej. hospedaje / habitación" class="w-full outline-none bg-transparent font-medium text-gray-800">
+                </td>
+                <td class="p-3 text-center">
+                    <input type="number" value="1" min="1" oninput="calculateRow(${rowId})" id="noches-${rowId}" class="w-full text-center outline-none bg-transparent font-mono">
+                </td>
+                <td class="p-3 text-right">
+                    <input type="number" value="0.00" min="0" step="0.01" oninput="calculateRow(${rowId})" id="precio-${rowId}" class="w-full text-right outline-none bg-transparent font-mono">
+                </td>
+                <td class="p-3 no-print text-center">
+                    <select onchange="calculateRow(${rowId})" id="tasa-${rowId}" class="w-full border rounded p-1 text-xs bg-white outline-none">
+                        <option value="0.18" selected>18%</option>
+                        <option value="0.16">16%</option>
+                        <option value="0">0%</option>
+                    </select>
+                </td>
+                <td class="p-3 no-print text-center">
+                    <select onchange="calculateRow(${rowId})" id="propinaCheck-${rowId}" class="w-full border rounded p-1 text-xs bg-white outline-none">
+                        <option value="0.10" selected>10% (Sí)</option>
+                        <option value="0">0% (No)</option>
+                    </select>
+                </td>
+                <td class="p-3 text-right font-mono text-gray-500" id="itbisRow-${rowId}">RD$ 0.00</td>
+                <td class="p-3 text-right font-semibold text-gray-700 font-mono" id="totalRow-${rowId}">RD$ 0.00</td>
+                <td class="p-3 text-center no-print">
+                    <button onclick="deleteRow(${rowId})" class="text-red-400 hover:text-red-600 font-bold">&times;</button>
+                </td>
+            `;
+
+            tbody.appendChild(tr);
+            calculateRow(rowId);
+        }
+
+        function deleteRow(rowId) {
+            document.getElementById(`row-${rowId}`).remove();
+            calculateTotals();
+        }
+
+        function calculateRow(rowId) {
+            const cant = parseFloat(document.getElementById(`cant-${rowId}`).value) || 0;
+            const noches = parseFloat(document.getElementById(`noches-${rowId}`).value) || 0;
+            const precio = parseFloat(document.getElementById(`precio-${rowId}`).value) || 0;
+            const tasa = parseFloat(document.getElementById(`tasa-${rowId}`).value);
+            const tasaPropina = parseFloat(document.getElementById(`propinaCheck-${rowId}`).value);
+
+            const subtotal = cant * noches * precio;
+            const itbis = subtotal * tasa;
+            const propina = subtotal * tasaPropina;
+            const total = subtotal + itbis + propina;
+
+            const row = document.getElementById(`row-${rowId}`);
+            row.setAttribute('data-subtotal', subtotal);
+            row.setAttribute('data-itbis', itbis);
+            row.setAttribute('data-tasa', tasa);
+            row.setAttribute('data-propina', propina);
+
+            document.getElementById(`itbisRow-${rowId}`).innerText = formatter.format(itbis);
+            document.getElementById(`totalRow-${rowId}`).innerText = formatter.format(total);
+
+            calculateTotals();
+        }
+
+        function calculateTotals() {
+            let subtotalNeto = 0;
+            let totalItbis18 = 0;
+            let totalItbis16 = 0;
+            let totalPropina = 0;
+
+            document.querySelectorAll('#itemsContainer tr').forEach(row => {
+                const sub = parseFloat(row.getAttribute('data-subtotal')) || 0;
+                const itb = parseFloat(row.getAttribute('data-itbis')) || 0;
+                const tasa = parseFloat(row.getAttribute('data-tasa')) || 0;
+                const prop = parseFloat(row.getAttribute('data-propina')) || 0;
+
+                subtotalNeto += sub;
+                totalPropina += prop;
+                if (tasa === 0.18) totalItbis18 += itb;
+                if (tasa === 0.16) totalItbis16 += itb;
+            });
+
+            const totalGeneral = subtotalNeto + totalItbis18 + totalItbis16 + totalPropina;
+
+            document.getElementById('subtotalNeto').innerText = formatter.format(subtotalNeto);
+            document.getElementById('itbis18').innerText = formatter.format(totalItbis18);
+            document.getElementById('itbis16').innerText = formatter.format(totalItbis16);
+            document.getElementById('propinaCosto').innerText = formatter.format(totalPropina);
+            document.getElementById('totalGeneral').innerText = formatter.format(totalGeneral);
+
+            if (totalItbis16 === 0) {
+                document.getElementById('printItbis16Row').classList.add('hidden');
+            } else {
+                document.getElementById('printItbis16Row').classList.remove('hidden');
+            }
+
+            if (totalPropina === 0) {
+                document.getElementById('printPropinaRow').classList.add('hidden');
+            } else {
+                document.getElementById('printPropinaRow').classList.remove('hidden');
+            }
+        }
+
+        function imprimirCotizacion() {
+            const selectDoc = document.getElementById('tipoDoc');
+            const textoDoc = selectDoc.options[selectDoc.selectedIndex].text;
+            document.getElementById('tipoDocPrint').innerText = textoDoc;
+
+            window.print();
+        }
+
+        // Ejecuciones iniciales
+        addRow();
+        actualizarNCF();
+    </script>
+</body>
+</html>
