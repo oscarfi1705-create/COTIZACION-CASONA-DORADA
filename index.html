@@ -4,33 +4,34 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Generador de Cotizaciones - La Casona Dorada</title>
-    
-    <!-- Tailwind CSS -->
+
     <script src="https://cdn.tailwindcss.com"></script>
-    
-    <!-- html2pdf.js -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 
     <style>
-        /* Estilos optimizados para impresión profesional */
         @media print {
-            body { 
-                background-color: #ffffff !important; 
+            body {
+                background-color: #ffffff !important;
                 color: #000000 !important;
-                padding: 0 !important; 
+                padding: 0 !important;
                 margin: 0 !important;
             }
 
-            .no-print { 
-                display: none !important; 
+            .no-print {
+                display: none !important;
             }
 
-            .shadow-md, .rounded-2xl, .rounded-xl, .rounded-lg { 
-                box-shadow: none !important; 
+            .shadow-md,
+            .rounded-2xl,
+            .rounded-xl,
+            .rounded-lg {
+                box-shadow: none !important;
                 border-radius: 0 !important;
             }
 
-            .bg-slate-50, .bg-gray-50, .bg-slate-800 {
+            .bg-slate-50,
+            .bg-gray-50,
+            .bg-slate-800 {
                 background-color: transparent !important;
                 color: #000000 !important;
             }
@@ -41,7 +42,9 @@
                 border-bottom: 2px solid #000000 !important;
             }
 
-            input, select, textarea {
+            input,
+            select,
+            textarea {
                 border: none !important;
                 background: transparent !important;
                 padding: 0 !important;
@@ -51,10 +54,10 @@
                 -webkit-appearance: none;
             }
 
-            input[type=number]::-webkit-inner-spin-button, 
-            input[type=number]::-webkit-outer-spin-button { 
-                -webkit-appearance: none; 
-                margin: 0; 
+            input[type=number]::-webkit-inner-spin-button,
+            input[type=number]::-webkit-outer-spin-button {
+                -webkit-appearance: none;
+                margin: 0;
             }
 
             input[type=number] {
@@ -62,7 +65,6 @@
             }
         }
 
-        /* Ajustes para la captura limpia con html2pdf */
         .pdf-export input {
             border: none !important;
             background: transparent !important;
@@ -81,37 +83,37 @@
     <!-- BOTONES DE ACCIÓN -->
     <div class="max-w-6xl mx-auto mb-6 flex flex-wrap justify-end gap-3 no-print">
 
-        <button onclick="descargarPDFDirecto()" 
+        <button onclick="descargarPDFDirecto()"
             class="px-5 py-2.5 bg-blue-600 text-white font-bold rounded-xl shadow-md hover:bg-blue-700 transition flex items-center gap-2">
 
-            <svg xmlns="http://www.w3.org/2000/svg" 
-                class="h-5 w-5" 
-                fill="none" 
-                viewBox="0 0 24 24" 
+            <svg xmlns="http://www.w3.org/2000/svg"
+                class="h-5 w-5"
+                fill="none"
+                viewBox="0 0 24 24"
                 stroke="currentColor">
 
-                <path stroke-linecap="round" 
-                    stroke-linejoin="round" 
-                    stroke-width="2" 
+                <path stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
                     d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
             </svg>
 
             Descargar Documento PDF
         </button>
 
-        <button onclick="imprimirCotizacion()" 
+        <button onclick="imprimirCotizacion()"
             class="px-5 py-2.5 bg-emerald-600 text-white font-bold rounded-xl shadow-md hover:bg-emerald-700 transition flex items-center gap-2">
 
-            <svg xmlns="http://www.w3.org/2000/svg" 
-                class="h-5 w-5" 
-                fill="none" 
-                viewBox="0 0 24 24" 
+            <svg xmlns="http://www.w3.org/2000/svg"
+                class="h-5 w-5"
+                fill="none"
+                viewBox="0 0 24 24"
                 stroke="currentColor">
 
-                <path stroke-linecap="round" 
-                    stroke-linejoin="round" 
-                    stroke-width="2" 
-                    d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-4a2 2 0 00-2-2H7a2 2 0 00-2 2v4zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                <path stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 002 2v4a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-4H7a2 2 0 002 2v4zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
             </svg>
 
             Imprimir en Papel
@@ -119,39 +121,39 @@
     </div>
 
 
-    <div id="documento-cotizacion" 
+    <div id="documento-cotizacion"
         class="max-w-6xl mx-auto bg-white p-6 md:p-10 rounded-2xl shadow-md border border-gray-100">
 
         <!-- ENCABEZADO -->
-        <div class="flex flex-wrap justify-between items-start border-b pb-8 mb-8 gap-6 print-border-b">
+        <div class="flex flex-wrap justify-between items-start border-b pb-8 mb-8 gap-6">
 
             <!-- LOGO Y DATOS -->
             <div class="flex flex-col sm:flex-row gap-6 items-start flex-grow">
 
                 <!-- Logo interactivo -->
-                <div class="w-48 h-24 bg-gray-50 border-2 border-dashed border-gray-300 rounded-lg flex flex-col items-center justify-center text-center p-3 relative cursor-pointer hover:bg-gray-100 transition no-print" 
-                    id="logoContainer" 
+                <div class="w-48 h-24 bg-gray-50 border-2 border-dashed border-gray-300 rounded-lg flex flex-col items-center justify-center text-center p-3 relative cursor-pointer hover:bg-gray-100 transition no-print"
+                    id="logoContainer"
                     onclick="document.getElementById('logoInput').click()">
 
                     <span class="text-xs text-gray-400 font-medium hidden" id="uploadText">
                         Subir Logo La Casona Dorada
                     </span>
 
-                    <img id="logoPreview" 
-                        class="max-w-full max-h-full object-contain" 
+                    <img id="logoPreview"
+                        class="max-w-full max-h-full object-contain"
                         alt="Logo La Casona Dorada">
 
-                    <input type="file" 
-                        id="logoInput" 
-                        accept="image/*" 
-                        class="hidden" 
+                    <input type="file"
+                        id="logoInput"
+                        accept="image/*"
+                        class="hidden"
                         onchange="loadLogo(event)">
                 </div>
 
-                <!-- Logo para impresión -->
+                <!-- Logo impresión -->
                 <div class="hidden print:block pdf-visible w-48 h-24">
-                    <img id="logoPrint" 
-                        class="max-w-full max-h-full object-contain" 
+                    <img id="logoPrint"
+                        class="max-w-full max-h-full object-contain"
                         alt="Logo Empresa">
                 </div>
 
@@ -167,14 +169,18 @@
                     </p>
 
                     <div class="text-xs text-gray-600 mt-2 space-y-0.5">
+
                         <p>Av. Independencia 255, Gazcue,</p>
                         <p>Santo Domingo, RD.</p>
+
                         <p>
-                            <span class="font-medium text-gray-800">RNC:</span> 
+                            <span class="font-medium text-gray-800">
+                                RNC:
+                            </span>
                             101-59686-4
                         </p>
-                    </div>
 
+                    </div>
                 </div>
             </div>
 
@@ -187,17 +193,23 @@
                     <div class="text-xs text-slate-600 mb-2 space-y-1">
 
                         <p>
-                            <span class="font-semibold text-slate-800">Web:</span>
+                            <span class="font-semibold text-slate-800">
+                                Web:
+                            </span>
                             www.lacasonadorada.com
                         </p>
 
                         <p>
-                            <span class="font-semibold text-slate-800">E-mail:</span>
+                            <span class="font-semibold text-slate-800">
+                                E-mail:
+                            </span>
                             reservas@lacasonadorada.com
                         </p>
 
                         <p>
-                            <span class="font-semibold text-slate-800">Tel:</span>
+                            <span class="font-semibold text-slate-800">
+                                Tel:
+                            </span>
                             809-221-3535
                         </p>
 
@@ -206,9 +218,9 @@
 
                     <div class="mt-3 border-t pt-2">
 
-                        <!-- Tipo documento -->
-                        <select id="tipoDoc" 
-                            class="border rounded p-1 text-xs font-semibold bg-white outline-none focus:ring-1 focus:ring-indigo-400 no-print" 
+                        <!-- TIPO DE DOCUMENTO -->
+                        <select id="tipoDoc"
+                            class="border rounded p-1 text-xs font-semibold bg-white outline-none focus:ring-1 focus:ring-indigo-400 no-print"
                             onchange="actualizarNCF()">
 
                             <option value="B01">
@@ -230,7 +242,7 @@
                         </select>
 
 
-                        <!-- NUEVO: SELECTOR DE MONEDA -->
+                        <!-- SELECTOR DE MONEDA -->
                         <div class="flex items-center gap-2 mt-2 no-print">
 
                             <span class="text-xs font-semibold text-slate-800">
@@ -254,18 +266,53 @@
                         </div>
 
 
-                        <!-- Texto para impresión -->
-                        <p id="tipoDocPrint" 
+                        <!-- NUEVO: EDITAR NCF -->
+                        <div id="editarNCFContainer"
+                            class="mt-3 no-print">
+
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">
+                                Editar número NCF:
+                            </label>
+
+                            <div class="flex items-center gap-1">
+
+                                <span id="ncfPrefijo"
+                                    class="text-xs font-bold text-gray-700">
+                                    B02
+                                </span>
+
+                                <input type="text"
+                                    id="ncfNumero"
+                                    value="00000123"
+                                    maxlength="8"
+                                    inputmode="numeric"
+                                    oninput="actualizarNCF()"
+                                    class="w-28 border border-gray-300 rounded p-1 text-xs font-mono font-bold bg-white text-center outline-none focus:ring-1 focus:ring-indigo-400"
+                                    placeholder="00000123">
+
+                            </div>
+
+                            <p class="text-[10px] text-gray-400 mt-1">
+                                Escribe los números del comprobante.
+                            </p>
+
+                        </div>
+
+
+                        <!-- TEXTO PARA IMPRESIÓN -->
+                        <p id="tipoDocPrint"
                             class="hidden print:block pdf-visible font-bold text-xs text-gray-900 uppercase">
                         </p>
 
 
-                        <p class="text-sm font-mono font-bold text-slate-900 mt-1" 
+                        <!-- NCF MOSTRADO -->
+                        <p class="text-sm font-mono font-bold text-slate-900 mt-2"
                             id="ncfDisplay">
                             NCF: B0200000123
                         </p>
 
-                        <p class="text-[10px] text-slate-500 font-medium" 
+
+                        <p class="text-[10px] text-slate-500 font-medium"
                             id="validezDisplay">
                             Válido hasta el 31-12-2022
                         </p>
@@ -273,9 +320,11 @@
                     </div>
                 </div>
 
+
                 <p class="text-xs text-gray-500 mt-4">
-                    Generado el: 
-                    <span id="fechaHoy" class="font-mono text-gray-700"></span>
+                    Generado el:
+                    <span id="fechaHoy"
+                        class="font-mono text-gray-700"></span>
                 </p>
 
             </div>
@@ -287,14 +336,14 @@
 
             <div class="md:col-span-2">
 
-                <h2 id="tituloDocumento" 
+                <h2 id="tituloDocumento"
                     class="text-4xl font-extrabold text-gray-900 tracking-tight mb-4 uppercase">
                     Documento:
                 </h2>
 
-                <input type="text" 
-                    id="nombreCliente" 
-                    placeholder="NOMBRE DEL CLIENTE (e.g., LEYDI PICHARDO)" 
+                <input type="text"
+                    id="nombreCliente"
+                    placeholder="NOMBRE DEL CLIENTE (e.g., LEYDI PICHARDO)"
                     class="w-full text-lg font-bold border-b border-gray-300 pb-1 focus:border-indigo-400 outline-none uppercase print:border-none">
 
             </div>
@@ -315,9 +364,9 @@
                             entra:
                         </span>
 
-                        <input type="text" 
-                            id="fechaEntrada" 
-                            value="03/06/26" 
+                        <input type="text"
+                            id="fechaEntrada"
+                            value="03/06/26"
                             class="w-24 border bg-white rounded p-1 text-right text-sm font-mono print:border-none print:text-right">
 
                     </div>
@@ -329,9 +378,9 @@
                             sale:
                         </span>
 
-                        <input type="text" 
-                            id="fechaSalida" 
-                            value="08/06/26" 
+                        <input type="text"
+                            id="fechaSalida"
+                            value="08/06/26"
                             class="w-24 border bg-white rounded p-1 text-right text-sm font-mono print:border-none print:text-right">
 
                     </div>
@@ -343,9 +392,9 @@
                             Factura #:
                         </span>
 
-                        <input type="number" 
-                            id="numFactura" 
-                            value="100" 
+                        <input type="number"
+                            id="numFactura"
+                            value="100"
                             class="w-20 border bg-white rounded p-1 text-right text-sm font-mono print:border-none print:text-right">
 
                     </div>
@@ -404,8 +453,8 @@
                 </thead>
 
 
-                <tbody id="itemsContainer" class="text-sm">
-                    <!-- Dinámico -->
+                <tbody id="itemsContainer"
+                    class="text-sm">
                 </tbody>
 
             </table>
@@ -414,10 +463,10 @@
 
 
         <!-- AÑADIR ARTÍCULO -->
-        <button onclick="addRow()" 
+        <button onclick="addRow()"
             class="no-print mt-2 px-5 py-2.5 bg-indigo-600 text-white rounded-lg text-sm font-semibold hover:bg-indigo-700 transition flex items-center gap-1.5 shadow-sm">
 
-            <span>+</span> 
+            <span>+</span>
             Añadir Artículo
 
         </button>
@@ -431,8 +480,8 @@
 
             <div class="space-y-2">
 
-                <input type="text" 
-                    placeholder="Nota adicional (e.g., NANCY DE LOS SANTOS/ALOJAMIENTO)" 
+                <input type="text"
+                    placeholder="Nota adicional (e.g., NANCY DE LOS SANTOS/ALOJAMIENTO)"
                     class="w-full text-sm border-b border-gray-300 pb-1 focus:border-indigo-400 outline-none uppercase font-medium text-gray-700 print:border-none">
 
                 <p class="text-xs text-gray-400 italic">
@@ -452,7 +501,7 @@
                             subtotal:
                         </span>
 
-                        <span id="subtotalNeto" 
+                        <span id="subtotalNeto"
                             class="font-bold text-gray-900 font-mono">
                             RD$ 0.00
                         </span>
@@ -460,14 +509,14 @@
                     </div>
 
 
-                    <div class="flex justify-between text-gray-600" 
+                    <div class="flex justify-between text-gray-600"
                         id="printItbis18Row">
 
                         <span>
                             itbis (18%):
                         </span>
 
-                        <span id="itbis18" 
+                        <span id="itbis18"
                             class="font-semibold text-gray-700 font-mono">
                             RD$ 0.00
                         </span>
@@ -475,14 +524,14 @@
                     </div>
 
 
-                    <div class="flex justify-between text-gray-600 hidden no-print-row" 
+                    <div class="flex justify-between text-gray-600 hidden no-print-row"
                         id="printItbis16Row">
 
                         <span>
                             itbis (16%):
                         </span>
 
-                        <span id="itbis16" 
+                        <span id="itbis16"
                             class="font-semibold text-gray-700 font-mono">
                             RD$ 0.00
                         </span>
@@ -490,14 +539,14 @@
                     </div>
 
 
-                    <div class="flex justify-between text-gray-600 border-b pb-3.5 print:border-none" 
+                    <div class="flex justify-between text-gray-600 border-b pb-3.5 print:border-none"
                         id="printPropinaRow">
 
                         <span>
                             Propina Legal (10%):
                         </span>
 
-                        <span id="propinaCosto" 
+                        <span id="propinaCosto"
                             class="font-semibold text-gray-700 font-mono">
                             RD$ 0.00
                         </span>
@@ -511,7 +560,7 @@
                             Total:
                         </span>
 
-                        <span id="totalGeneral" 
+                        <span id="totalGeneral"
                             class="text-indigo-600 font-mono print:text-black">
                             RD$ 0.00
                         </span>
@@ -590,30 +639,35 @@
            LOGO PREDETERMINADO
            ========================================= */
 
-        const urlLogoPredeterminado = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR66-qLIV3KHpiqknu5uhkskrKFFQTCWOoSkiqv5UbynA&s=10";
+        const urlLogoPredeterminado =
+            "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR66-qLIV3KHpiqknu5uhkskrKFFQTCWOoSkiqv5UbynA&s=10";
 
-        document.getElementById('logoPreview').src = urlLogoPredeterminado;
+        document.getElementById('logoPreview').src =
+            urlLogoPredeterminado;
 
-        document.getElementById('logoPrint').src = urlLogoPredeterminado;
+        document.getElementById('logoPrint').src =
+            urlLogoPredeterminado;
 
 
         function loadLogo(event) {
 
             const file = event.target.files[0];
 
+            if (!file) return;
+
             const reader = new FileReader();
 
             reader.onload = function(e) {
 
-                document.getElementById('logoPreview').src = e.target.result;
+                document.getElementById('logoPreview').src =
+                    e.target.result;
 
-                document.getElementById('logoPrint').src = e.target.result;
+                document.getElementById('logoPrint').src =
+                    e.target.result;
 
-            }
+            };
 
-            if (file) {
-                reader.readAsDataURL(file);
-            }
+            reader.readAsDataURL(file);
 
         }
 
@@ -624,21 +678,19 @@
 
         function actualizarMoneda() {
 
-            monedaActual = document.getElementById('moneda').value;
+            monedaActual =
+                document.getElementById('moneda').value;
 
-            /*
-             * No se modifica ninguna fórmula.
-             * Simplemente se vuelven a mostrar los
-             * resultados utilizando la moneda seleccionada.
-             */
+            document
+                .querySelectorAll('#itemsContainer tr')
+                .forEach(row => {
 
-            document.querySelectorAll('#itemsContainer tr').forEach(row => {
+                    const rowId =
+                        row.id.replace('row-', '');
 
-                const rowId = row.id.replace('row-', '');
+                    calculateRow(rowId);
 
-                calculateRow(rowId);
-
-            });
+                });
 
             calculateTotals();
 
@@ -646,54 +698,128 @@
 
 
         /* =========================================
-           NCF / TIPO DE DOCUMENTO
+           ACTUALIZAR NCF
            ========================================= */
 
         function actualizarNCF() {
 
-            const tipoDoc = document.getElementById('tipoDoc').value;
+            const tipoDoc =
+                document.getElementById('tipoDoc').value;
 
-            const ncfDisplay = document.getElementById('ncfDisplay');
+            const ncfDisplay =
+                document.getElementById('ncfDisplay');
 
-            const validezDisplay = document.getElementById('validezDisplay');
+            const validezDisplay =
+                document.getElementById('validezDisplay');
 
-            const tituloDocumento = document.getElementById('tituloDocumento');
+            const tituloDocumento =
+                document.getElementById('tituloDocumento');
 
+            const editarContainer =
+                document.getElementById('editarNCFContainer');
+
+            const prefijo =
+                document.getElementById('ncfPrefijo');
+
+            const numeroInput =
+                document.getElementById('ncfNumero');
+
+
+            /* =========================
+               COTIZACIÓN
+               ========================= */
 
             if (tipoDoc === 'COT') {
 
-                tituloDocumento.innerText = "Cotización:";
+                tituloDocumento.innerText =
+                    "Cotización:";
 
-                ncfDisplay.innerText = "COTIZACIÓN (SIN VALIDEZ FISCAL)";
+                ncfDisplay.innerText =
+                    "COTIZACIÓN (SIN VALIDEZ FISCAL)";
 
-                validezDisplay.innerText = "Documento Informativo";
+                validezDisplay.innerText =
+                    "Documento Informativo";
 
-            } 
+                editarContainer.classList.add('hidden');
+
+            }
+
+
+            /* =========================
+               FACTURA NORMAL
+               ========================= */
+
             else if (tipoDoc === 'NOR') {
 
-                tituloDocumento.innerText = "Factura:";
+                tituloDocumento.innerText =
+                    "Factura:";
 
-                ncfDisplay.innerText = "FACTURA NORMAL (SIN NCF)";
+                ncfDisplay.innerText =
+                    "FACTURA NORMAL (SIN NCF)";
 
-                validezDisplay.innerText = "Registro Interno";
+                validezDisplay.innerText =
+                    "Registro Interno";
 
-            } 
+                editarContainer.classList.add('hidden');
+
+            }
+
+
+            /* =========================
+               B01
+               ========================= */
+
             else if (tipoDoc === 'B01') {
 
-                tituloDocumento.innerText = "Factura de Crédito Fiscal:";
+                tituloDocumento.innerText =
+                    "Factura de Crédito Fiscal:";
 
-                ncfDisplay.innerText = "NCF: B0100000123";
+                prefijo.innerText =
+                    "B01";
 
-                validezDisplay.innerText = "Válido hasta el 31-12-2022";
+                /*
+                 * Si cambiamos desde B02,
+                 * conservamos el número.
+                 */
 
-            } 
+                if (numeroInput.value === '') {
+                    numeroInput.value = '00000123';
+                }
+
+                ncfDisplay.innerText =
+                    "NCF: B01" + numeroInput.value;
+
+                validezDisplay.innerText =
+                    "Válido hasta el 31-12-2022";
+
+                editarContainer.classList.remove('hidden');
+
+            }
+
+
+            /* =========================
+               B02
+               ========================= */
+
             else {
 
-                tituloDocumento.innerText = "Factura de Consumo:";
+                tituloDocumento.innerText =
+                    "Factura de Consumo:";
 
-                ncfDisplay.innerText = "NCF: B0200000123";
+                prefijo.innerText =
+                    "B02";
 
-                validezDisplay.innerText = "Válido hasta el 31-12-2022";
+                if (numeroInput.value === '') {
+                    numeroInput.value = '00000123';
+                }
+
+                ncfDisplay.innerText =
+                    "NCF: B02" + numeroInput.value;
+
+                validezDisplay.innerText =
+                    "Válido hasta el 31-12-2022";
+
+                editarContainer.classList.remove('hidden');
 
             }
 
@@ -706,16 +832,20 @@
 
         function addRow() {
 
-            const tbody = document.getElementById('itemsContainer');
+            const tbody =
+                document.getElementById('itemsContainer');
 
-            const rowId = Date.now();
+            const rowId =
+                Date.now();
 
+            const tr =
+                document.createElement('tr');
 
-            const tr = document.createElement('tr');
+            tr.id =
+                `row-${rowId}`;
 
-            tr.id = `row-${rowId}`;
-
-            tr.className = "border-b border-gray-100 hover:bg-gray-50 transition print:border-b-black";
+            tr.className =
+                "border-b border-gray-100 hover:bg-gray-50 transition print:border-b-black";
 
 
             tr.innerHTML = `
@@ -844,7 +974,12 @@
 
         function deleteRow(rowId) {
 
-            document.getElementById(`row-${rowId}`).remove();
+            const row =
+                document.getElementById(`row-${rowId}`);
+
+            if (row) {
+                row.remove();
+            }
 
             calculateTotals();
 
@@ -858,55 +993,80 @@
         function calculateRow(rowId) {
 
             const cant =
-                parseFloat(document.getElementById(`cant-${rowId}`).value) || 0;
+                parseFloat(
+                    document.getElementById(`cant-${rowId}`).value
+                ) || 0;
 
             const noches =
-                parseFloat(document.getElementById(`noches-${rowId}`).value) || 0;
+                parseFloat(
+                    document.getElementById(`noches-${rowId}`).value
+                ) || 0;
 
             const precio =
-                parseFloat(document.getElementById(`precio-${rowId}`).value) || 0;
+                parseFloat(
+                    document.getElementById(`precio-${rowId}`).value
+                ) || 0;
 
             const tasa =
-                parseFloat(document.getElementById(`tasa-${rowId}`).value);
+                parseFloat(
+                    document.getElementById(`tasa-${rowId}`).value
+                );
 
             const tasaPropina =
-                parseFloat(document.getElementById(`propinaCheck-${rowId}`).value);
+                parseFloat(
+                    document.getElementById(`propinaCheck-${rowId}`).value
+                );
 
 
-            /*
-             * FÓRMULAS ORIGINALES
-             */
+            const subtotal =
+                cant * noches * precio;
 
-            const subtotal = cant * noches * precio;
+            const itbis =
+                subtotal * tasa;
 
-            const itbis = subtotal * tasa;
+            const propina =
+                subtotal * tasaPropina;
 
-            const propina = subtotal * tasaPropina;
-
-            const total = subtotal + itbis + propina;
+            const total =
+                subtotal + itbis + propina;
 
 
             const row =
                 document.getElementById(`row-${rowId}`);
 
 
-            row.setAttribute('data-subtotal', subtotal);
+            row.setAttribute(
+                'data-subtotal',
+                subtotal
+            );
 
-            row.setAttribute('data-itbis', itbis);
+            row.setAttribute(
+                'data-itbis',
+                itbis
+            );
 
-            row.setAttribute('data-tasa', tasa);
+            row.setAttribute(
+                'data-tasa',
+                tasa
+            );
 
-            row.setAttribute('data-propina', propina);
+            row.setAttribute(
+                'data-propina',
+                propina
+            );
 
 
-            const formatter = getFormatter();
+            const formatter =
+                getFormatter();
 
 
-            document.getElementById(`itbisRow-${rowId}`).innerText =
+            document.getElementById(`itbisRow-${rowId}`)
+                .innerText =
                 formatter.format(itbis);
 
 
-            document.getElementById(`totalRow-${rowId}`).innerText =
+            document.getElementById(`totalRow-${rowId}`)
+                .innerText =
                 formatter.format(total);
 
 
@@ -930,40 +1090,46 @@
             let totalPropina = 0;
 
 
-            document.querySelectorAll('#itemsContainer tr').forEach(row => {
+            document
+                .querySelectorAll('#itemsContainer tr')
+                .forEach(row => {
 
-                const sub =
-                    parseFloat(row.getAttribute('data-subtotal')) || 0;
+                    const sub =
+                        parseFloat(
+                            row.getAttribute('data-subtotal')
+                        ) || 0;
 
-                const itb =
-                    parseFloat(row.getAttribute('data-itbis')) || 0;
+                    const itb =
+                        parseFloat(
+                            row.getAttribute('data-itbis')
+                        ) || 0;
 
-                const tasa =
-                    parseFloat(row.getAttribute('data-tasa')) || 0;
+                    const tasa =
+                        parseFloat(
+                            row.getAttribute('data-tasa')
+                        ) || 0;
 
-                const prop =
-                    parseFloat(row.getAttribute('data-propina')) || 0;
-
-
-                subtotalNeto += sub;
-
-                totalPropina += prop;
-
-
-                if (tasa === 0.18) {
-                    totalItbis18 += itb;
-                }
-
-                if (tasa === 0.16) {
-                    totalItbis16 += itb;
-                }
-
-            });
+                    const prop =
+                        parseFloat(
+                            row.getAttribute('data-propina')
+                        ) || 0;
 
 
-            /*
-             * FÓRMULA ORIGINAL DEL TOTAL
-             */
+                    subtotalNeto += sub;
+
+                    totalPropina += prop;
+
+
+                    if (tasa === 0.18) {
+                        totalItbis18 += itb;
+                    }
+
+                    if (tasa === 0.16) {
+                        totalItbis16 += itb;
+                    }
+
+                });
+
 
             const totalGeneral =
                 subtotalNeto +
@@ -972,26 +1138,32 @@
                 totalPropina;
 
 
-            const formatter = getFormatter();
+            const formatter =
+                getFormatter();
 
 
-            document.getElementById('subtotalNeto').innerText =
+            document.getElementById('subtotalNeto')
+                .innerText =
                 formatter.format(subtotalNeto);
 
 
-            document.getElementById('itbis18').innerText =
+            document.getElementById('itbis18')
+                .innerText =
                 formatter.format(totalItbis18);
 
 
-            document.getElementById('itbis16').innerText =
+            document.getElementById('itbis16')
+                .innerText =
                 formatter.format(totalItbis16);
 
 
-            document.getElementById('propinaCosto').innerText =
+            document.getElementById('propinaCosto')
+                .innerText =
                 formatter.format(totalPropina);
 
 
-            document.getElementById('totalGeneral').innerText =
+            document.getElementById('totalGeneral')
+                .innerText =
                 formatter.format(totalGeneral);
 
 
@@ -1000,8 +1172,7 @@
                 document.getElementById('printItbis16Row')
                     .classList.add('hidden');
 
-            } 
-            else {
+            } else {
 
                 document.getElementById('printItbis16Row')
                     .classList.remove('hidden');
@@ -1014,8 +1185,7 @@
                 document.getElementById('printPropinaRow')
                     .classList.add('hidden');
 
-            } 
-            else {
+            } else {
 
                 document.getElementById('printPropinaRow')
                     .classList.remove('hidden');
@@ -1035,12 +1205,22 @@
                 document.getElementById('tipoDoc');
 
             const textoDoc =
-                selectDoc.options[selectDoc.selectedIndex].text;
+                selectDoc.options[
+                    selectDoc.selectedIndex
+                ].text;
 
 
-            document.getElementById('tipoDocPrint').innerText =
+            document.getElementById('tipoDocPrint')
+                .innerText =
                 textoDoc;
 
+
+            /*
+             * Nos aseguramos de que el NCF
+             * esté actualizado antes de imprimir.
+             */
+
+            actualizarNCF();
 
             window.print();
 
@@ -1057,19 +1237,29 @@
                 document.getElementById('tipoDoc');
 
             const textoDoc =
-                selectDoc.options[selectDoc.selectedIndex].text;
+                selectDoc.options[
+                    selectDoc.selectedIndex
+                ].text;
 
 
-            document.getElementById('tipoDocPrint').innerText =
+            document.getElementById('tipoDocPrint')
+                .innerText =
                 textoDoc;
 
 
+            actualizarNCF();
+
+
             const element =
-                document.getElementById('documento-cotizacion');
+                document.getElementById(
+                    'documento-cotizacion'
+                );
 
 
             const cliente =
-                document.getElementById('nombreCliente').value.trim() ||
+                document.getElementById(
+                    'nombreCliente'
+                ).value.trim() ||
                 'Cotizacion';
 
 
@@ -1103,29 +1293,44 @@
             /* Ocultar controles */
 
             const elementsToHide =
-                document.querySelectorAll('.no-print');
+                document.querySelectorAll(
+                    '.no-print'
+                );
 
 
-            elementsToHide.forEach(el =>
-                el.style.display = 'none'
-            );
+            elementsToHide.forEach(el => {
+
+                el.style.display = 'none';
+
+            });
 
 
             const printLogo =
-                document.getElementById('logoPrint');
+                document.getElementById(
+                    'logoPrint'
+                );
 
 
             if (printLogo) {
-                printLogo.parentElement.classList.remove('hidden');
+
+                printLogo.parentElement
+                    .classList
+                    .remove('hidden');
+
             }
 
 
             const tipoDocPrint =
-                document.getElementById('tipoDocPrint');
+                document.getElementById(
+                    'tipoDocPrint'
+                );
 
 
             if (tipoDocPrint) {
-                tipoDocPrint.classList.remove('hidden');
+
+                tipoDocPrint.classList
+                    .remove('hidden');
+
             }
 
 
@@ -1137,18 +1342,27 @@
 
                     /* Restaurar visibilidad */
 
-                    elementsToHide.forEach(el =>
-                        el.style.display = ''
-                    );
+                    elementsToHide.forEach(el => {
+
+                        el.style.display = '';
+
+                    });
 
 
                     if (printLogo) {
-                        printLogo.parentElement.classList.add('hidden');
+
+                        printLogo.parentElement
+                            .classList
+                            .add('hidden');
+
                     }
 
 
                     if (tipoDocPrint) {
-                        tipoDocPrint.classList.add('hidden');
+
+                        tipoDocPrint.classList
+                            .add('hidden');
+
                     }
 
                 });
